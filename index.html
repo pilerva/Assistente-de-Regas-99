@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de Rega - Receita KROMA</title>
+  <link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<div class="container">
+  <div class="card" style="position:relative">
+    <button type="button" id="btnTema" class="btn-tema" onclick="alternarTema()" aria-label="Alternar tema claro e escuro" title="Tema claro / escuro"></button>
+    <h1 style="padding-right:40px">Calculadora de Rega - Receita KROMA</h1>
+    <div style="font-size:0.85rem;color:#9ca3af;margin-bottom:12px;">Manejo Cropsteering (P0-P3) &amp; Nutrição Mineral (Pó + Frascos Concentrados)</div>
+    <div class="tag" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+      <label for="substrato" style="margin:0;font-weight:normal;">Substrato Base:</label>
+      <select id="substrato" onchange="aoMudarSubstrato()" style="width:auto;min-width:0;max-width:100%;padding:5px 8px;font-size:0.85rem;font-weight:bold;">
+        <option value="cp">70% pó de coco + 30% perlita</option>
+        <option value="po">Pó de coco 100%</option>
+        <option value="fi">Fibra de coco 100%</option>
+        <option value="la">Lã de rocha</option>
+      </select>
+    </div>
+
+    <div class="recipe-toggle">
+      <button type="button" id="btnRecKroma" class="btn-recipe active" onclick="selecionarReceita('kroma')">Receita KROMA</button>
+      <button type="button" id="btnRecAthena" class="btn-recipe" onclick="alternarMenuRec()">Athena Pro Convertida &#9662;</button>
+      <div class="rec-menu" id="recMenu">
+        <button type="button" id="recOpAthena" onclick="selecionarReceita('athena')">Athena Pro Convertida</button>
+        <button type="button" id="recOpEasy" onclick="selecionarReceita('easycoco')">EasyCoco</button>
+        <button type="button" id="recOpEq" onclick="selecionarReceita('eq')">Equilibrada (Coco)</button>
+        <button type="button" id="recOpKs" onclick="selecionarReceita('ks')">King Solomon Convertida</button>
+        <button type="button" id="recOpAn" onclick="selecionarReceita('an')">Advanced Nutrients Convertida</button>
+        <div id="recMinhas" style="display:contents;"></div>
+      </div>
+    </div>
+
+    <div id="boxSemCal" style="display:none;margin:-6px 0 12px;font-size:0.78rem;color:#d1d5db;">
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" id="chkSemCal" onchange="mudarSemCal(this.checked)" style="width:auto;margin:0;"> Maturação sem Cal Absolute (troca por Cal Prime + K2SO4)</label>
+    </div>
+
+    <div id="boxMinhaReceita" style="display:none;margin:0 0 14px;font-size:0.78rem;color:#d1d5db;">
+      <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:4px;">
+        <span id="nomeWrap" style="display:inline-flex;gap:6px;align-items:center;"><label for="nomeMinha" style="margin:0;font-weight:bold;">Nome da receita:</label>
+        <input type="text" id="nomeMinha" maxlength="30" placeholder="Minha receita" style="width:190px;padding:4px 6px;font-size:0.8rem;" oninput="mudarNomeMinha()"></span>
+        <button type="button" id="btnExcluirMinha" onclick="excluirMinha()" style="display:none;width:auto;margin:0;padding:4px 10px;font-size:0.74rem;cursor:pointer;background:#7f1d1d;color:#ffffff;border:0;border-radius:6px;">Excluir esta receita</button>
+        <button type="button" id="btnOcultarMinha" onclick="alternarEdicaoMinha()" style="width:auto;margin:0 0 0 auto;padding:4px 10px;font-size:0.74rem;cursor:pointer;background:#374151;color:#ffffff;border:0;border-radius:6px;">Ocultar edição</button>
+      </div>
+      <div id="descMinha" style="color:#9ca3af;margin-bottom:6px;line-height:1.3;font-size:0.7rem;"><details class="aj"><summary>? Como funciona</summary><div>No modo Sais: digite as doses de pó em g/L na EC de referência da fase. Deixe 0 nos sais que você não usa. Se você mudar as doses, o EC de referência acompanha (estimativa). Se mudar o EC de referência, as doses da linha sobem ou descem na mesma proporção. O EC desejado, mais abaixo, também ajusta as doses na proporção. Fica salva só neste aparelho.</div></details></div>
+      <div id="corpoMinha">
+      <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px;">
+        <span style="font-weight:bold;">Modo:</span>
+        <button type="button" id="btnModoSais" onclick="mudarModoMinha('sais')" style="width:auto;margin:0;padding:4px 10px;font-size:0.74rem;cursor:pointer;border:0;border-radius:6px;">Sais (g/L)</button>
+        <button type="button" id="btnModoFr" onclick="mudarModoMinha('frascos')" style="width:auto;margin:0;padding:4px 10px;font-size:0.74rem;cursor:pointer;border:0;border-radius:6px;">Linha de frascos (A, B…)</button>
+        <span id="impBaseWrap" style="display:inline-flex;gap:6px;align-items:center;margin-left:8px;">
+        <select id="selBaseMinha" style="width:150px;min-width:0;padding:4px 6px;font-size:0.74rem;">
+          <option value="kroma">KROMA</option>
+          <option value="athena">Athena Pro Convertida</option>
+          <option value="eq">Equilibrada (Coco)</option>
+          <option value="ks">King Solomon Convertida</option>
+          <option value="an">Advanced Nutrients Convertida</option>
+        </select>
+        <button type="button" id="btnImpBase" onclick="importarBaseMinha()" style="width:auto;margin:0;padding:4px 10px;font-size:0.74rem;cursor:pointer;background:#2563eb;color:#ffffff;border:0;border-radius:6px;">Importar como base</button>
+        </span>
+      </div>
+      <div id="blocoSais">
+      <div style="margin-bottom:6px;"><button type="button" id="btnAddSal" onclick="adicionarExtraSal()" style="width:auto;margin:0;padding:4px 10px;font-size:0.74rem;cursor:pointer;background:#2563eb;color:#ffffff;border:0;border-radius:6px;">+ Adicionar sal</button> <span style="color:#9ca3af;font-size:0.68rem;">dose em g/L por fase; use o × para remover. Vai para o pó, o custo e os frascos (100 g/L).</span></div>
+      <div style="overflow-x:auto;"><table id="tabMinha" style="min-width:470px;font-size:0.74rem;"></table></div>
+      </div>
+      <div id="blocoFrascos" style="display:none;">
+        <div style="margin-bottom:6px;"><details class="aj"><summary>? Como funciona</summary><div>Para quem usa uma linha pronta (ex.: High Nutrients). Dê um nome a cada frasco (até 10; use + Adicionar frasco e o × para remover), escolha a unidade (mL/L para líquidos, g/L para pós) e digite a dose de cada fase. O EC ref. é o EC que essa dose dá; se preencher, o EC desejado ajusta as doses na proporção. Deixe em branco/0 para usar as doses como estão.</div></details></div>
+        <div style="margin-bottom:6px;"><button type="button" id="btnAddFr" onclick="adicionarFrasco()" style="width:auto;margin:0;padding:4px 10px;font-size:0.74rem;cursor:pointer;background:#2563eb;color:#ffffff;border:0;border-radius:6px;">+ Adicionar frasco</button></div>
+        <div style="overflow-x:auto;"><table id="tabFrascos" style="min-width:420px;font-size:0.74rem;"></table></div>
+      </div>
+      </div>
+    </div>
+
+    <div class="grid-inputs">
+      <div>
+        <label for="stage">Estágio do Cultivo</label>
+        <select id="stage" onchange="aoMudarEstagio()">
+          <option value="veg">Vegetativo (Estímulo Vegetativo)</option>
+          <option value="stretch">Floração Sem. 1-3 — Stretch (Generativo)</option>
+          <option value="bulk">Floração Sem. 4-7 — Bulking (Vegetativo)</option>
+          <option value="ripen">Floração Sem. 8-9 — Maturação (Generativo)</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="potVolume">Volume do Vaso (Litros)</label>
+        <input type="number" id="potVolume" value="3" step="0.5" min="0.5">
+      </div>
+
+      <div>
+        <label for="potCount">Quantidade de Vasos</label>
+        <input type="number" id="potCount" value="4" step="1" min="1">
+      </div>
+
+      <div>
+        <label for="dripperFlow">Vazão por Vaso (Litros/Hora)</label>
+        <input type="number" id="dripperFlow" value="2" step="0.5" min="0.5">
+      </div>
+
+      <div>
+        <label for="lightsOn">Horário Luzes Ligam</label>
+        <input type="time" id="lightsOn" value="06:00">
+      </div>
+
+      <div>
+        <label for="tankVolume">Volume do Tanque (Litros)</label>
+        <input type="number" id="tankVolume" value="50" step="1" min="1">
+      </div>
+
+      <div>
+        <label for="targetEc">EC Desejado (mS/cm)</label>
+        <input type="number" id="targetEc" value="2.49" step="0.05" min="0.2">
+      </div>
+
+      <div>
+        <label for="p1Count">Quantidade de regas em P1</label>
+        <input type="number" id="p1Count" value="8" step="1" min="1" max="10" onchange="aoMudarP1Count()">
+      </div>
+
+      <div>
+        <label for="p1Pct">Rega P1 (% do vaso)</label>
+        <input type="number" id="p1Pct" value="40" step="1" onchange="calcular()">
+      </div>
+
+      <div>
+        <label for="p2Pct">Rega P2 (% do vaso)</label>
+        <input type="number" id="p2Pct" value="20" step="1" onchange="calcular()">
+      </div>
+    </div>
+    <div id="avisoFaixaRega" style="display: none; margin-top: 10px; padding: 8px 12px; border: 1px solid rgba(251,191,36,0.45); background: rgba(251,191,36,0.08); color: #fbbf24; border-radius: 8px; font-size: 0.78rem; line-height: 1.4"></div>
+
+    <button type="button" class="btn-calc" onclick="calcular()">Calcular Rega e Nutrição</button>
+  </div>
+
+  <div class="card">
+    <h2>Gráfico de Irrigação Diária &mdash; Fases P0 &rarr; P3</h2>
+    <div class="chart-box" id="chartContainer">
+      <div class="tooltip" id="chartTooltip"></div>
+      <svg id="svgChart" viewBox="0 0 860 440"></svg>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2>Metas de Irrigação &amp; Reservatório</h2>
+      <div class="row"><span>Pulso P1 (Volume / Tempo):</span><strong id="rP1Info">--</strong></div>
+      <div class="row"><span>Pulso P2 (Volume / Tempo):</span><strong id="rP2Info">--</strong></div>
+      <div class="row"><span>Total Diário por Vaso:</span><strong id="rPerPot">--</strong></div>
+      <div class="row"><span>Consumo Total Cultivo (<span id="rVasosLbl">4</span> vasos):</span><strong id="rAllPots">--</strong></div>
+      <div class="row"><span>Autonomia do Tanque:</span><strong id="rAutonomy">--</strong></div>
+      <div class="row"><span>Dryback Noturno Alvo (P3):</span><strong id="rDryback">--</strong></div>
+      <div class="row"><span>Runoff Alvo (% da rega / mL por vaso):</span><strong id="rRunoff">--</strong></div>
+      <div class="row"><span>VPD / pH:</span><strong id="rEnv">--</strong></div>
+      <div class="tip" id="strategyNote"></div>
+      <div id="fabBox"></div>
+    </div>
+
+    <div class="card">
+      <h2>Cronograma Diário de Fases (P0 &rarr; P3)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Fase</th>
+            <th>Janela</th>
+            <th>Disparos / Ação</th>
+          </tr>
+        </thead>
+        <tbody id="scheduleTable"></tbody>
+      </table>
+      <div style="height:14px;"></div>
+      <div class="cal">
+        <div class="cal-head">
+          <button type="button" class="cal-mes" id="calMes" onclick="alternarMesPicker()">--</button>
+          <div class="planta-nav"><button type="button" class="pn" id="plantaAnt" onclick="mudarPlanta(-1)" title="Planta anterior">&lsaquo;</button><span class="pcont" id="plantaCont"></span><input type="text" class="cal-planta" id="nomePlanta" placeholder="Nome da planta" maxlength="30" oninput="salvarPlanta(this.value)" onkeydown="if(event.key==='Enter'){this.blur();}" onblur="ajustarPlanta()"><button type="button" class="pn" id="plantaProx" onclick="mudarPlanta(1)">&rsaquo;</button></div>
+          <button type="button" class="cal-dia" id="calDia" onclick="alternarInicio()"></button>
+        </div>
+        <div class="mes-picker" id="mesPicker" style="display:none">
+          <select id="mpMes" onchange="irParaMes()"></select>
+          <input type="number" id="mpAno" min="2000" max="2100" step="1" onchange="irParaMes()">
+        </div>
+        <div id="inicioRow" style="display:none;margin-bottom:10px;">
+          <div class="fases-datas">
+            <label class="fase-d">Vega<input type="date" id="inicioCultivo"><span class="fase-info" id="infoVega"></span></label>
+            <label class="fase-d">Flora<input type="date" id="inicioFlora"><span class="fase-info" id="infoFlora"></span></label>
+          </div>
+        </div>
+
+        <div class="semana">
+          <button type="button" class="nav" onclick="mudarSemana(-1)" aria-label="Semana anterior">&lsaquo;</button>
+          <div class="dias" id="diasSemana"></div>
+          <button type="button" class="nav" onclick="mudarSemana(1)" aria-label="Próxima semana">&rsaquo;</button>
+        </div>
+
+        <div class="painel inst-painel">
+          <div class="inst" id="instBtns"></div>
+          <div class="extra-menu" id="extraMenu"></div>
+          <div class="extra-msg" id="extraMsg"></div>
+          <div class="arq-lista" id="arqLista" style="display:none"></div>
+          <input type="file" id="arqImport" accept=".json,application/json" style="display:none">
+        </div>
+
+        <div class="painel">
+          <div class="painel-head"><div class="painel-t" id="tarefasTitulo">TAREFAS</div></div>
+          <div id="listaTarefas"></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+
+  <div class="grid-2">
+    <div class="card">
+      <h2>Receita em Pó — <span id="recTitle">Receita KROMA</span> (<span id="tankLabel">50 L</span>)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Ordem</th>
+            <th>Fertilizante (Sal)</th>
+            <th>Por Litro</th>
+            <th>Total Tanque</th>
+          </tr>
+        </thead>
+        <tbody id="powderTable"></tbody>
+      </table>
+      <div class="warn" id="dissolveOrder"></div>
+    </div>
+
+    <div class="card" id="cardFrascos">
+      <h2><span id="nFrascos">5</span> Frascos Concentrados <span class="vol-sel">Pote <select id="volFrasco" onchange="mudarVolFrasco(this.value)"><option value="100">100 mL</option><option value="200">200 mL</option><option value="250" selected>250 mL</option><option value="500">500 mL</option><option value="1000">1 Litro</option></select></span></h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Frasco</th>
+            <th>Composição</th>
+            <th>Dose (mL/L)</th>
+            <th>Total Tanque</th>
+            <th class="rende-h">Rende</th>
+          </tr>
+        </thead>
+        <tbody id="bottlesTable"></tbody>
+      </table>
+      <div class="tip">
+        <strong>Ordem no Tanque:</strong> <span id="ordemFrascos">1º Frasco A &rarr; 2º Frasco B &rarr; 3º Frasco C &rarr; 4º Frasco D &rarr; 5º Frasco E &rarr; pH por último.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="resPainel" style="display:none">
+    <h2 id="resTitulo">Resumo da Planta</h2>
+    <div id="resumoBox"></div>
+  </div>
+
+  <div class="card" id="custoPainel">
+    <h2 style="display:flex;justify-content:space-between;align-items:center;">Custo <button type="button" id="btnCustoToggle" onclick="alternarCustoPainel()" style="width:auto;margin:0;padding:4px 10px;font-size:0.74rem;font-weight:normal;cursor:pointer;background:#374151;color:#ffffff;border:0;border-radius:6px;">Recolher ▴</button></h2>
+    <div id="custoBox"></div>
+  </div>
+
+  <div class="card" id="estoquePainel">
+    <h2 style="display:flex;justify-content:space-between;align-items:center;">Estoque <span id="estoqueBadge" style="margin-left:8px;font-size:0.78rem;font-weight:bold;color:#fb923c;cursor:help"></span><span style="flex:1"></span><button type="button" id="btnEstoqueToggle" onclick="alternarEstoquePainel()" style="width:auto;margin:0;padding:4px 10px;font-size:0.74rem;font-weight:normal;cursor:pointer;background:#374151;color:#ffffff;border:0;border-radius:6px;">Recolher ▴</button></h2>
+    <div id="estoqueBox"></div>
+  </div>
+
+  <div class="card">
+    <h2>Notas</h2>
+    <textarea class="notes" id="notas" style="min-height:130px;" placeholder="Escreva suas anotações aqui..."></textarea>
+  </div>
+</div>
+
+<datalist id="listaRec"><option value="KROMA"><option value="Athena Pro"><option value="EasyCoco"><option value="Equilibrada (Coco)"><option value="King Solomon"><option value="Advanced Nutrients"><option id="optRecMy" value="Minha receita"><option value="Chá de húmus"><option value="Água pura"></datalist>
+
+<script src="js/01-receitas-calculadora.js"></script>
+<script src="js/02-calendario-custo-resumo.js"></script>
+<script src="js/03-graficos.js"></script>
+<script src="js/04-diario-tarefas.js"></script>
+<script src="js/05-plantas-semana-layout.js"></script>
+
+</body>
+</html>
