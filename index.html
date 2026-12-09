@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Calculadora de Rega - Receita KROMA</title>
+  <title>Calculadora de Regas 99</title>
   <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
@@ -11,8 +11,9 @@
 <div class="container">
   <div class="card" style="position:relative">
     <button type="button" id="btnTema" class="btn-tema" onclick="alternarTema()" aria-label="Alternar tema claro e escuro" title="Tema claro / escuro"></button>
-    <h1 style="padding-right:40px">Calculadora de Rega - Receita KROMA</h1>
-    <div style="font-size:0.85rem;color:#9ca3af;margin-bottom:12px;">Manejo Cropsteering (P0-P3) &amp; Nutrição Mineral (Pó + Frascos Concentrados)</div>
+    <button type="button" id="btnCS" class="btn-tema btn-cs" onclick="alternarCS()" aria-label="Mostrar ou ocultar o Crop Steering" title="Ocultar / mostrar Crop Steering">CS</button>
+    <h1 style="padding-right:80px">Calculadora de Regas 99</h1>
+    <div style="font-size:0.85rem;color:#9ca3af;margin-bottom:12px;"><span class="cs">Manejo Cropsteering (P0-P3) &amp; </span>Nutrição Mineral (Pó + Frascos Concentrados)</div>
     <div class="tag" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
       <label for="substrato" style="margin:0;font-weight:normal;">Substrato Base:</label>
       <select id="substrato" onchange="aoMudarSubstrato()" style="width:auto;min-width:0;max-width:100%;padding:5px 8px;font-size:0.85rem;font-weight:bold;">
@@ -37,7 +38,7 @@
     </div>
 
     <div id="boxSemCal" style="display:none;margin:-6px 0 12px;font-size:0.78rem;color:#d1d5db;">
-      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" id="chkSemCal" onchange="mudarSemCal(this.checked)" style="width:auto;margin:0;"> Maturação sem Cal Absolute (troca por Cal Prime + K2SO4)</label>
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" id="chkSemCal" onchange="mudarSemCal(this.checked)" style="width:auto;margin:0;"> Maturação sem Cal Absolute (troca por Sulfato de Potássio)</label>
     </div>
 
     <div id="boxMinhaReceita" style="display:none;margin:0 0 14px;font-size:0.78rem;color:#d1d5db;">
@@ -87,7 +88,7 @@
         </select>
       </div>
 
-      <div>
+            <div>
         <label for="potVolume">Volume do Vaso (Litros)</label>
         <input type="number" id="potVolume" value="3" step="0.5" min="0.5">
       </div>
@@ -97,12 +98,12 @@
         <input type="number" id="potCount" value="4" step="1" min="1">
       </div>
 
-      <div>
+      <div class="cs">
         <label for="dripperFlow">Vazão por Vaso (Litros/Hora)</label>
         <input type="number" id="dripperFlow" value="2" step="0.5" min="0.5">
       </div>
 
-      <div>
+      <div class="cs">
         <label for="lightsOn">Horário Luzes Ligam</label>
         <input type="time" id="lightsOn" value="06:00">
       </div>
@@ -117,27 +118,33 @@
         <input type="number" id="targetEc" value="2.49" step="0.05" min="0.2">
       </div>
 
-      <div>
+      <div class="cs">
         <label for="p1Count">Quantidade de regas em P1</label>
         <input type="number" id="p1Count" value="8" step="1" min="1" max="10" onchange="aoMudarP1Count()">
       </div>
 
-      <div>
+      <div class="cs">
         <label for="p1Pct">Rega P1 (% do vaso)</label>
         <input type="number" id="p1Pct" value="40" step="1" onchange="calcular()">
       </div>
 
-      <div>
+      <div class="cs">
         <label for="p2Pct">Rega P2 (% do vaso)</label>
         <input type="number" id="p2Pct" value="20" step="1" onchange="calcular()">
       </div>
+
+      <div class="cs-so">
+        <label for="litrosRega">Litros de rega por vaso (L/dia)</label>
+        <input type="number" id="litrosRega" step="0.1" min="0" inputmode="decimal" placeholder="ex.: 1,5" oninput="mudarLitrosRega(this.value)">
+        <div id="litrosRegaInfo" style="font-size:0.72rem;color:#9ca3af;margin-top:4px;"></div>
+      </div>
     </div>
-    <div id="avisoFaixaRega" style="display: none; margin-top: 10px; padding: 8px 12px; border: 1px solid rgba(251,191,36,0.45); background: rgba(251,191,36,0.08); color: #fbbf24; border-radius: 8px; font-size: 0.78rem; line-height: 1.4"></div>
+    <div class="cs" id="avisoFaixaRega" style="display: none; margin-top: 10px; padding: 8px 12px; border: 1px solid rgba(251,191,36,0.45); background: rgba(251,191,36,0.08); color: #fbbf24; border-radius: 8px; font-size: 0.78rem; line-height: 1.4"></div>
 
     <button type="button" class="btn-calc" onclick="calcular()">Calcular Rega e Nutrição</button>
   </div>
 
-  <div class="card">
+  <div class="card cs">
     <h2>Gráfico de Irrigação Diária &mdash; Fases P0 &rarr; P3</h2>
     <div class="chart-box" id="chartContainer">
       <div class="tooltip" id="chartTooltip"></div>
@@ -147,22 +154,23 @@
 
   <div class="grid-2">
     <div class="card">
-      <h2>Metas de Irrigação &amp; Reservatório</h2>
-      <div class="row"><span>Pulso P1 (Volume / Tempo):</span><strong id="rP1Info">--</strong></div>
-      <div class="row"><span>Pulso P2 (Volume / Tempo):</span><strong id="rP2Info">--</strong></div>
-      <div class="row"><span>Total Diário por Vaso:</span><strong id="rPerPot">--</strong></div>
-      <div class="row"><span>Consumo Total Cultivo (<span id="rVasosLbl">4</span> vasos):</span><strong id="rAllPots">--</strong></div>
-      <div class="row"><span>Autonomia do Tanque:</span><strong id="rAutonomy">--</strong></div>
-      <div class="row"><span>Dryback Noturno Alvo (P3):</span><strong id="rDryback">--</strong></div>
-      <div class="row"><span>Runoff Alvo (% da rega / mL por vaso):</span><strong id="rRunoff">--</strong></div>
-      <div class="row"><span>VPD / pH:</span><strong id="rEnv">--</strong></div>
-      <div class="tip" id="strategyNote"></div>
+      <h2 class="cs-h">Metas de Irrigação &amp; Reservatório</h2>
+      <div class="row cs"><span>Pulso P1 (Volume / Tempo):</span><strong id="rP1Info">--</strong></div>
+      <div class="row cs"><span>Pulso P2 (Volume / Tempo):</span><strong id="rP2Info">--</strong></div>
+      <div class="row cs"><span>Total Diário por Vaso:</span><strong id="rPerPot">--</strong></div>
+      <div class="row cs"><span>Consumo Total Cultivo (<span id="rVasosLbl">4</span> vasos):</span><strong id="rAllPots">--</strong></div>
+      <div class="row cs"><span>Autonomia do Tanque:</span><strong id="rAutonomy">--</strong></div>
+      <div class="row cs"><span>Dryback Noturno Alvo (P3):</span><strong id="rDryback">--</strong></div>
+      <div class="row cs"><span>Runoff Alvo (% da rega / mL por vaso):</span><strong id="rRunoff">--</strong></div>
+      <div class="row cs"><span>VPD / pH:</span><strong id="rEnv">--</strong></div>
+      <div class="tip cs" id="strategyNote"></div>
       <div id="fabBox"></div>
     </div>
 
     <div class="card">
-      <h2>Cronograma Diário de Fases (P0 &rarr; P3)</h2>
-      <table>
+      <h2 class="cs">Cronograma Diário de Fases (P0 &rarr; P3)</h2>
+      <h2 class="cs-so">Diário</h2>
+      <table class="cs">
         <thead>
           <tr>
             <th>Fase</th>
@@ -172,7 +180,7 @@
         </thead>
         <tbody id="scheduleTable"></tbody>
       </table>
-      <div style="height:14px;"></div>
+      <div class="cs" style="height:14px;"></div>
       <div class="cal">
         <div class="cal-head">
           <button type="button" class="cal-mes" id="calMes" onclick="alternarMesPicker()">--</button>

@@ -1,4 +1,4 @@
-# Assistente de Regas — RECEITA KROMA
+# Calculadora de Regas 99
 
 Calculadora e diário de cultivo para quem faz **cropsteering** em cultivo indoor com a **receita KROMA**, a **Athena Pro convertida**, o **EasyCoco**, o **King Solomon Convertida**, o **Advanced Nutrients Convertida** ou a **Equilibrada (Coco)**. É uma página única, em português, que funciona direto no navegador, inclusive no celular.
 
@@ -24,10 +24,11 @@ Calculadora e diário de cultivo para quem faz **cropsteering** em cultivo indoo
 - **Resumo da planta:** setas de tendência (últimos 7 dias contra os 7 anteriores) nas médias. As seções do resumo recolhem e o app lembra o que você deixou aberto; no celular elas começam recolhidas.
 - **Vaso e substrato por data:** registre um **Transplante** (vaso de origem e destino, substrato) e o app passa a usar o vaso certo em cada data. Os dias antes do transplante continuam com o vaso antigo.
 - **Tanques compartilhados:** um tanque preparado em um diário aparece nos outros, e você pode ocultá-lo só em um diário.
+- **Meus gráficos:** no Resumo, em "Meus gráficos", toque em "+ Criar gráfico", escolha os dados (EC, pH, runoff, volume, custo…), o eixo esquerdo ou direito, linha ou barra e a cor. Os gráficos ficam salvos, podem ser editados (✎) ou excluídos (×) e seguem o período escolhido nos filtros dos gráficos.
 - **Fabricar frascos:** no cartão "Metas de Irrigação" escolha o frasco, o volume e a quantidade e toque em "+" para montar uma lista. Cada item mostra os gramas de sal; "Fabricar" desconta os sais do estoque e soma os frascos prontos no estoque de frascos concentrados. A prévia mostra os gramas de sal para o frasco escolhido, e o estoque registra a data de cada fabricação ("feito em") na linha do frasco.
 - **Estoque com aviso:** digite quanto você tem de cada insumo; o app desconta o gasto, mostra quantos tanques ainda dá para fazer e avisa (selo ⚠ no título e lista no painel) quando algo acabou ou está abaixo do limite que você definir.
 - **Resumo da planta:** linha do tempo das fases, alertas de EC e runoff, receita atual, indicadores de colheita e secagem e comparação entre plantas.
-- **KROMA sem Cal Absolute:** na receita KROMA há uma caixa para a Maturação usar só Cal Prime e K2SO4 no lugar do Cal Absolute. É uma aproximação nossa (Ca ~17% menor e mais enxofre), não a receita original.
+- **KROMA sem Cal Absolute:** na receita KROMA há uma caixa para a Maturação trocar o Cal Absolute por Sulfato de Potássio. É uma aproximação nossa (Ca ~17% menor e mais enxofre), não a receita original.
 - **Foliar com estoque:** o Foliar usa os mesmos insumos da Rega (dose por litro × Total mL), então o gasto desconta do estoque e aparece no painel Custo. Foliares antigos foram convertidos sozinhos.
 - **Custo dos sais:** você digita o preço de cada sal (R$/kg) e, a cada tanque registrado como Nutrientes no diário, o app soma o gasto em gramas e o custo do ciclo. Se houver colheita com peso, mostra o custo por grama. Os preços ficam só no seu aparelho. Com mais de um diário, alterne entre "Este diário" e "Todos os diários" e veja a tabela Resumo por diário (regas, tanques, custo e R$/g colhida).
 - **Backup:** exporte e importe todos os seus dados.
@@ -102,3 +103,16 @@ Esta é uma ferramenta de apoio, não uma recomendação técnica. Os valores s�
 - **Garantias dos sais:** rótulos dos produtos usados pelo autor. O nitrato de cálcio Haifa Cal Prime (17% N, 23,5% Ca) também foi conferido na [Custom Hydro Nutrients](https://customhydronutrients.com/collections/haifa-cal-prime-17-0-0-with-23-5-calcium).
 - **Micromix (Rigrantec):** garantia de rótulo do fabricante.
 - **Cálculos de EC, concentração dos frascos e fidelidade da Athena:** feitos para este app a partir dos dados acima.
+
+## Energia (watts)
+- No diário: menu `···` → **Energia (W)**. Informe equipamento (luz, ventilador, bomba…), watts e horas/dia. Vale do dia lançado até um novo lançamento do mesmo equipamento (0 W desliga) ou o último dia do diário.
+- Em **Custos → Energia**: informe a tarifa (R$/kWh). O consumo (kWh × tarifa) entra no custo total e no resumo por diário.
+- Cada lançamento de Energia tem **Ligado desde** e **Até (opcional)**: dá para pôr um equipamento desde o início mesmo lançando em outro dia.
+- Energia: o campo **Instalado em** move o lançamento para esse dia (bolinha no diário) e a linha do tempo mostra o ícone ⚡ com instalado / aumentou / diminuiu (W).
+- Energia: campo **Observação** em cada lançamento (aparece na linha do tempo) e gráfico **Energia (consumo e gasto)** em Gráficos: barras de kWh/dia e linha do gasto acumulado em R$ (usa a tarifa de Custos).
+- Resumo da planta: cartões Dias de vida, Ciclo, Fase (Vegetativo / Generativo · Stretch, Bulk, Maturação) e Vaso (somente leitura; o vaso se muda na calculadora ou por Transplante).
+- Botão **CS** ao lado do tema: oculta/mostra todo o Crop Steering (gráfico P0→P3, cronograma, metas de irrigação, campos de P1/P2/vazão/luzes, mantendo o diário intacto). A escolha fica salva.
+- Receita própria: setas ◀ ▶ no cabeçalho de cada sal (ou frasco) da receita própria definem a ordem de mistura exibida e usada no tanque. Com o CS oculto, o campo **Litros de rega por vaso (L/dia)** define o volume de rega (total do cultivo e autonomia). Resumo da planta mostra a legenda de estímulo (vegetativo/generativo).
+- Diário: tarefa **Ambiente** (menu ···): distância painel→copa, PPFD, CO₂, temperatura dia/noite, umidade dia/noite, tamanho do ambiente e observação.
+- Calculadora: tabela **Frascos por receita** (mL de cada frasco por tanque, com a fase e o EC atuais, e g/L de sais) acima de Fabricar frascos.
+- Tabela **Sais por vaso**: gramas de cada sal consumidas por vaso por dia (rega por vaso × g/L de cada receita, no EC de referência).
